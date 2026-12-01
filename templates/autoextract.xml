@@ -20,7 +20,11 @@
   <PostArgs/>
   <CPUset/>
   <Changes>
-Build 32, published 2026-11-21.
+Build 33, published 2026-11-30.
+
+### 2026-11-30
+- **Three new looks** in the Appearance panel (new **Style** chooser at the top): **Console** (industrial control panel: hard borders, block type, segmented progress, numbered tabs, terminal log), **Cockpit** (side rail, radial progress gauge, LED status, lanes for each thread, readout counters; a bottom tab bar on phones) and **Editorial** (the morning paper: serif masthead with the date, columns instead of cards, print tables, log as a column of dispatches). The colour theme still sets the accent colour, light/dark/auto works in all of them, and **Classic** is unchanged and stays the default. Corners, spacing, font and shadows are set by the style and are greyed out while one of the new looks is on. The sign-in page now follows the saved look on a first visit too (it reads the look from the new open `GET /api/ui/look`, which holds only cosmetic fields).
+- **Fixes (all looks):** the "Not running" row in Threads is now removed while archives are being extracted (it stayed above the thread rows). Long paths and error messages in **Failed archives** wrap, so the page no longer scrolls sideways on a phone.
 
 ### 2026-11-21
 - **Permissions:** extracted files and folders now get your permissions (and owner) before they appear in the folder. Before, they showed up with root's defaults (folders `drwxr-xr-x`, files `-rw-r--r--` or `-rw-------`) until the whole folder was finished, and the hidden work folder was root-only - Syncthing and other apps running as 99:100 reported permission errors on them.
@@ -31,23 +35,8 @@ Build 32, published 2026-11-21.
 
 ### 2026-11-07
 - New setting **Folder per archive** (default **Smart**). An archive whose contents have no single top folder is now extracted into a folder named after the archive, so ten archives of loose files in one folder no longer end up mixed together. An archive that already holds one folder, or sits alone in a folder named like it (a release folder), is extracted as before. Choose **Always** or **Never** to force either way. Existing installs get Smart; it also applies to nested archives and **Extract folder…**.
-
-### 2026-11-06
-- **Cancel** button for each archive being extracted: stops that archive only, throws its partly extracted files away and leaves the archive as it was, while the others carry on. Scheduled scans skip a cancelled archive until it changes; Run now or Extract folder… tries it again.
-- Folder pickers and **Extract folder…** only show folders mapped into the container (`/downloads`, `/trash`, `/mnt/user`, ...); container folders such as `/var` are hidden, and the app data folder too.
-- Files dated in the future (for example from a clock or timezone mix-up) no longer count as "too new" forever. The time they arrived on the server is used instead, and the log shows a warning.
-- With **Overwrite** off, an archive is now kept when any of its files were skipped because they already exist, so nothing is lost. The log says how many files were skipped.
-- New **Keep** action for archives and junk. It is the default on a fresh install when there is no trash folder and no reachable Recycle Bin; existing settings are unchanged.
-- Kept archives, and archives left in place because their files already existed, are remembered: scheduled scans and Run now no longer extract them again until the archive changes, the action is changed or Overwrite is turned on. **Extract folder…** still extracts them.
-- Archives that fail even when retried on their own are remembered too: scheduled scans skip them until they change, Run now tries them again. Status and History show a "skipped" count.
-- Archives skipped because they were cancelled earlier now count as done, so "remaining" reaches 0.
-- An unexpected error on one archive no longer stops the whole scan.
-- A dry run no longer deletes leftover work folders, and **Extract folder…** refuses `/`.
-- Settings: the "Where your folders are on the server" box updates as you type, including each source's Recycle Bin. Source and move folders must be inside a mapped folder and outside the app data folder, and invalid saved folders are reset when the settings load.
-- Folder picker fixes: a message when no folder is mapped, browsing from the top level works, and the move folder check refreshes after Browse.
-- Security: scripts using HTTP basic auth now count toward the failed-login lockout, malformed requests get a clear error instead of a server error, and statistics can no longer be corrupted when several saves happen at once.
 </Changes>
-  <Date>2026-11-21</Date>
+  <Date>2026-11-30</Date>
   <DonateText/>
   <DonateLink/>
   <Requires/>
