@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>TemplateJanitor</Name>
+  <Repository>ghcr.io/rcodehub/template-janitor:latest</Repository>
+  <Registry>https://github.com/rcodehub/template-janitor/pkgs/container/template-janitor</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/rcodehub/template-janitor/issues</Support>
+  <Project>https://github.com/rcodehub/template-janitor</Project>
+  <Overview>Find and clean up unused Docker templates on Unraid, and manage the rest from a web UI.[br][br]Essentially a friendly front end for removing unused templates - the same cleanup you can do from the Previous Apps tab in Community Applications, in one clean view with backups, template editing and container controls.[br][br][b]What it does[/b][br]- Lists every template in /boot/config/plugins/dockerMan/templates-user and shows which ones belong to a container (matched by file name or the Name inside the XML) and which are unused.[br]- Safely deletes unused templates (a copy is always backed up first) and supports bulk actions.[br]- Edit templates (validated XML), clone, rename, back up and restore them.[br]- Start, stop and restart containers.[br]- Backups are readable/writable by everyone by default (so you can browse or move them over SMB); change with the "Backups open to everyone" option.[br][br][b]Setup[/b][br]1. Install with the default settings.[br]2. Leave API Key empty to auto-generate one. It is printed once in the container log and saved to appdata/template-janitor/config/api_key.[br]3. Open the WebUI and enter the key.[br][br][b]Security notes[/b][br]- The Docker socket gives this app full control of Docker (":ro" does not restrict it). Anyone with the API key can start/stop containers and edit templates.[br]- Keep the key private and do NOT expose port 8889 to the internet; use a VPN for remote access.[br]- Prefer no login on a trusted LAN? Turn on the advanced option "Disable login" (host/origin checks still protect you from malicious websites, but anyone on your network gets full control).</Overview>
+  <Changes>[b]1.5.5 - maintained again[/b][br]Template Janitor is the actively maintained, working continuation of Docker Template Manager (upstream stopped at v1.4.3 and no longer connected to Docker on current Unraid).[br][br]- Fixed: container could not reach Docker (permission denied on the socket), so the UI was empty[br]- Fixed: blank API key is now auto-generated, saved and reused across restarts[br]- Safer cleanup: refuses to run if Docker is unreachable, is a dry run unless confirmed, and backs up every template first[br]- Templates are also matched by the Name inside the XML[br]- New modern UI with readable dark/light themes and a new logo[br]- Optional "Disable login" for trusted networks; backups open to everyone by default[br]- Security hardening: login throttling, redacted container env, validated XML edits, no third-party scripts, updated dependencies[br]- Update check reads this project's releases[br]- Renamed from Docker Template Manager; full history in CHANGELOG.md on GitHub[br][br][b]1.4.3[/b][br]- Last upstream release</Changes>
+  <Date>2026-12-01</Date>
+  <Category>Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8889]</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/template-janitor.xml</TemplateURL>
+  <MinVer>6.5.0</MinVer>
+  <License>https://github.com/rcodehub/template-janitor/blob/main/LICENSE</License>
+  <ReadMe>https://github.com/rcodehub/template-janitor/blob/main/readme.md</ReadMe>
+  <ExtraSearchTerms>unused templates cleanup cleaner remove delete my-xml user templates dockerman template manager backup restore</ExtraSearchTerms>
+  <Icon>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/template-janitor.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled></DateInstalled>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="WebUI Port" Target="8889" Default="8889" Mode="tcp" Description="Web interface port" Type="Port" Display="always" Required="true" Mask="false">8889</Config>
+  <Config Name="Docker Socket" Target="/var/run/docker.sock" Default="/var/run/docker.sock" Mode="ro" Description="Needed to list and control containers. Gives this app full Docker access regardless of the ro flag." Type="Path" Display="always" Required="true" Mask="false">/var/run/docker.sock</Config>
+  <Config Name="Templates Directory" Target="/templates" Default="/boot/config/plugins/dockerMan/templates-user" Mode="rw" Description="Unraid user templates folder. The default is correct for Unraid." Type="Path" Display="always" Required="true" Mask="false">/boot/config/plugins/dockerMan/templates-user</Config>
+  <Config Name="Backups Directory" Target="/backups" Default="/mnt/user/appdata/template-janitor/backups" Mode="rw" Description="Where backups and deleted/edited template copies are stored" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/template-janitor/backups</Config>
+  <Config Name="Config Directory" Target="/config" Default="/mnt/user/appdata/template-janitor/config" Mode="rw" Description="App config. The auto-generated API key is saved here as 'api_key'." Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/template-janitor/config</Config>
+  <Config Name="API Key" Target="API_KEY" Default="" Mode="" Description="Password for the web UI. Leave EMPTY to auto-generate (shown in the container log on first start, saved to the Config Directory as 'api_key'). Or just type any password you like - it does not need to be a long random string or a hash (a long one is only safer if the port is reachable by others)." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Disable login" Target="DISABLE_AUTH" Default="false" Mode="" Description="TRUSTED LAN ONLY. Set to true to skip the API key login. Instead, requests must come from a LAN address/hostname and from this app's own pages, which blocks attacks through other websites. Anyone on your network can then manage your containers." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Allowed Hosts" Target="ALLOWED_HOSTS" Default="" Mode="" Description="Only for Disable login: extra hostnames you open the UI with (e.g. a reverse-proxy domain), comma separated. LAN IPs, single-word names like 'tower' and *.local are always allowed." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Allowed Origins" Target="ALLOWED_ORIGINS" Default="http://localhost:8889" Mode="" Description="CORS allowed origins. The bundled UI is same-origin, so the default is fine." Type="Variable" Display="advanced" Required="false" Mask="false">http://localhost:8889</Config>
+  <Config Name="Backups open to everyone" Target="BACKUP_WORLD_ACCESS" Default="true" Mode="" Description="true (default): backup files and folders are readable and writable by everyone. Set to false to keep the permissions of the source files." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Timezone" Target="TZ" Default="America/New_York" Mode="" Description="Timezone for timestamps" Type="Variable" Display="advanced" Required="false" Mask="false">America/New_York</Config>
+</Container>
