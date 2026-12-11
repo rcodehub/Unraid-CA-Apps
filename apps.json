@@ -1,0 +1,11 @@
+{
+  "_comment": "Apps whose Unraid template this repository pulls from their own GitHub repository (no tokens needed). See .github/scripts/pull_templates.py.",
+  "apps": [
+    {
+      "name": "folder-amazon-sync",
+      "repo": "rcodehub/folder-amazon-sync",
+      "template": "unraid/my-Folder-Amazon-Sync.xml",
+      "icon": "unraid/icon.png"
+    }
+  ]
+}
