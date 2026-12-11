@@ -37,6 +37,12 @@
       "template": "unraid/my-Credit-Keepalive.xml",
       "icon": "unraid/credit-keepalive.png",
       "asset": "unraid-template.xml"
+    },
+    {
+      "name": "unraid-home",
+      "repo": "rcodehub/unraid-home",
+      "template": "unraid/unraid-home.xml",
+      "icon": "icon.png"
     }
   ]
 }
