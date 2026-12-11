@@ -6,6 +6,12 @@
       "repo": "rcodehub/folder-amazon-sync",
       "template": "unraid/my-Folder-Amazon-Sync.xml",
       "icon": "unraid/icon.png"
+    },
+    {
+      "name": "template-janitor",
+      "repo": "rcodehub/template-janitor",
+      "template": "templates/template-janitor.xml",
+      "icon": "static/png/logo.png"
     }
   ]
 }
