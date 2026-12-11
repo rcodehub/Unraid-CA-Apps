@@ -2,7 +2,8 @@
 """Pull each app's Unraid template from its own repository into templates/.
 
 For every app in apps.json: read its latest GitHub release, take the template and icon as they
-are at that release's tag, and write templates/<name>.xml and templates/<name>.png with
+are at that release's tag (or the template attached to the release, for apps whose publish
+workflow fills it in, e.g. "asset": "unraid-template.xml"), and write templates/<name>.xml and templates/<name>.png with
   <Date>        = the release's publish date (America/New_York),
   <TemplateURL> and <Icon> pointing at this repository.
 Only published releases are copied, never unreleased work on an app's main branch. Apps
@@ -41,7 +42,8 @@ def fetch(url):
 
 
 def latest_release(repo, get=fetch):
-    """(tag, publish date YYYY-MM-DD in New York) of the latest release, or None."""
+    """(tag, publish date YYYY-MM-DD in New York, {asset name: download URL}) of the latest
+    release, or None."""
     try:
         data = json.loads(get(f"https://api.github.com/repos/{repo}/releases/latest"))
     except urllib.error.HTTPError as e:
@@ -49,7 +51,9 @@ def latest_release(repo, get=fetch):
             return None
         raise
     published = datetime.fromisoformat(data["published_at"].replace("Z", "+00:00"))
-    return data["tag_name"], published.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    assets = {a["name"]: a["browser_download_url"] for a in data.get("assets") or []
+              if str(a.get("browser_download_url", "")).startswith(f"https://github.com/{repo}/releases/download/")}
+    return data["tag_name"], published.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d"), assets
 
 
 def stamp(xml, name, date):
@@ -68,7 +72,8 @@ def stamp(xml, name, date):
 def check_app(app):
     if not (NAME_RE.fullmatch(app.get("name", "")) and REPO_RE.fullmatch(app.get("repo", ""))
             and PATH_RE.fullmatch(app.get("template", "")) and ".." not in app["template"]
-            and (not app.get("icon") or (PATH_RE.fullmatch(app["icon"]) and ".." not in app["icon"]))):
+            and (not app.get("icon") or (PATH_RE.fullmatch(app["icon"]) and ".." not in app["icon"]))
+            and (not app.get("asset") or PATH_RE.fullmatch(app["asset"]) and "/" not in app["asset"])):
         raise ValueError(f"bad entry in apps.json: {app}")
 
 
@@ -78,9 +83,15 @@ def pull(app, out_dir, get=fetch):
     release = latest_release(app["repo"], get)
     if release is None:
         return "no release"
-    tag, date = release
+    tag, date, assets = release
     raw = f"https://raw.githubusercontent.com/{app['repo']}/{tag}"
-    xml = stamp(get(f"{raw}/{app['template']}").decode("utf-8"), app["name"], date)
+    if app.get("asset"):
+        if app["asset"] not in assets:
+            raise ValueError(f"release {tag} has no attached {app['asset']}")
+        source = get(assets[app["asset"]])
+    else:
+        source = get(f"{raw}/{app['template']}")
+    xml = stamp(source.decode("utf-8"), app["name"], date)
     files = {out_dir / f"{app['name']}.xml": xml.encode("utf-8")}
     if app.get("icon"):
         icon = get(f"{raw}/{app['icon']}")

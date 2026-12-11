@@ -17,7 +17,10 @@ To add an app, add an entry to `apps.json`:
 ```
 
 `name` is the file name here (lower case), `template` and `icon` are paths in the app's
-repository. The app needs at least one GitHub release.
+repository. The app needs at least one GitHub release. An app whose publish workflow fills in
+the template (build number, recent changes) attaches the finished file to each release and adds
+`"asset": "unraid-template.xml"` (the attached file's name); it is then used instead of the
+repository's copy. `<Date>`, `<TemplateURL>` and `<Icon>` are always set here.
 
 **Pushed (older apps):** some apps still push their template here from their own workflow with
 a `CA_REPO_TOKEN` secret. They can move to `apps.json` once their releases carry the finished
