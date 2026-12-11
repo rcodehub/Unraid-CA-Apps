@@ -12,6 +12,24 @@
       "repo": "rcodehub/template-janitor",
       "template": "templates/template-janitor.xml",
       "icon": "static/png/logo.png"
+    },
+    {
+      "name": "autoextract",
+      "repo": "rcodehub/AutoExtract",
+      "template": "autoextract.xml",
+      "asset": "unraid-template.xml"
+    },
+    {
+      "name": "autocompress",
+      "repo": "rcodehub/AutoCompress",
+      "template": "autocompress.xml",
+      "asset": "unraid-template.xml"
+    },
+    {
+      "name": "autodate",
+      "repo": "rcodehub/AutoDate",
+      "template": "autodate.xml",
+      "asset": "unraid-template.xml"
     }
   ]
 }

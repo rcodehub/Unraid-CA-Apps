@@ -52,7 +52,7 @@ def latest_release(repo, get=fetch):
         raise
     published = datetime.fromisoformat(data["published_at"].replace("Z", "+00:00"))
     assets = {a["name"]: a["browser_download_url"] for a in data.get("assets") or []
-              if str(a.get("browser_download_url", "")).startswith(f"https://github.com/{repo}/releases/download/")}
+              if str(a.get("browser_download_url", "")).lower().startswith(f"https://github.com/{repo}/releases/download/".lower())}
     return data["tag_name"], published.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d"), assets
 
 
