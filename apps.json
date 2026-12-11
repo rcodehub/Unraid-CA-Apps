@@ -30,6 +30,13 @@
       "repo": "rcodehub/AutoDate",
       "template": "autodate.xml",
       "asset": "unraid-template.xml"
+    },
+    {
+      "name": "credit-keepalive",
+      "repo": "rcodehub/credit-keepalive",
+      "template": "unraid/my-Credit-Keepalive.xml",
+      "icon": "unraid/credit-keepalive.png",
+      "asset": "unraid-template.xml"
     }
   ]
 }
