@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Torqvoice</Name>
+  <Repository>ghcr.io/torqvoice/torqvoice:latest</Repository>
+  <Registry>https://github.com/Torqvoice/torqvoice/pkgs/container/torqvoice</Registry>
+  <Network>torqvoice-net</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Torqvoice/torqvoice/issues</Support>
+  <Project>https://github.com/Torqvoice/torqvoice</Project>
+  <ReadMe>https://torqvoice.com/docs</ReadMe>
+  <Overview>Torqvoice is self-hosted workshop management for automotive service businesses: customers, vehicles, work orders, quotes, invoicing and inventory in one web app. REQUIRES the torqvoice-db template (PostgreSQL 16): install and start it first, which includes creating the torqvoice-net network (see that template). Database Password must match the one set in torqvoice-db. App URL must be the exact address you open Torqvoice at (for example http://192.168.1.10:3000, or https://torqvoice.example.com behind a reverse proxy), otherwise sign-in is refused with "Invalid origin". After the first start, open the WebUI and create the admin account. Database updates run automatically each time the container starts. Keep a copy of the Auth Secret and Database Password somewhere off the server: a restore needs them. Runs as root by default so it can write to new appdata folders; to run as the image's own user instead, run chown -R 1001:1001 on the Uploads and Backups folders and remove --user 0:0 from Extra Parameters. Amd64 only. This template is not made by the Torqvoice developers.</Overview>
+  <Category>Productivity: Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/torqvoice.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/torqvoice.png</Icon>
+  <ExtraParams>--user 0:0</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Date>2026-12-21</Date>
+  <Changes>
+### 2026-12-21
+- First release in this repository. The database connection is set with separate fields (host, password, ...) instead of a hand-written DATABASE_URL, and the app works with freshly created appdata folders without a chown.
+</Changes>
+  <Requires>The torqvoice-db container (PostgreSQL 16), running on the torqvoice-net network.</Requires>
+  <Config Name="WebUI Port" Target="3000" Default="3000" Mode="tcp" Description="Port for the web interface." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
+  <Config Name="App URL" Target="NEXT_PUBLIC_APP_URL" Default="http://192.168.1.10:3000" Mode="" Description="The exact address you open Torqvoice at in the browser: http://YOUR-UNRAID-IP:PORT, or your https domain behind a reverse proxy. Sign-in from any other address is refused." Type="Variable" Display="always" Required="true" Mask="false">http://192.168.1.10:3000</Config>
+  <Config Name="Auth Secret" Target="BETTER_AUTH_SECRET" Default="" Mode="" Description="Signs sign-in sessions. Generate with: openssl rand -hex 32 . Keep a copy; changing it signs everyone out." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Database Password" Target="POSTGRES_PASSWORD" Default="" Mode="" Description="The same value as Database Password in the torqvoice-db template (letters and digits only)." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Uploads" Target="/app/data/uploads" Default="/mnt/user/appdata/torqvoice/uploads" Mode="rw" Description="Uploaded photos and documents." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/torqvoice/uploads</Config>
+  <Config Name="Backups" Target="/app/data/backups" Default="/mnt/user/appdata/torqvoice/backups" Mode="rw" Description="Where the in-app 'Local folder' scheduled backups (Settings, Integrations) are written. Point it at an array share or another disk to keep backups off the cache." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/torqvoice/backups</Config>
+  <Config Name="Database Host" Target="POSTGRES_HOST" Default="torqvoice-db" Mode="" Description="Name of the database container on torqvoice-net." Type="Variable" Display="advanced" Required="true" Mask="false">torqvoice-db</Config>
+  <Config Name="Database Port" Target="POSTGRES_PORT" Default="5432" Mode="" Description="Port of the database inside torqvoice-net." Type="Variable" Display="advanced" Required="true" Mask="false">5432</Config>
+  <Config Name="Database User" Target="POSTGRES_USER" Default="torqvoice" Mode="" Description="Must match Database User in torqvoice-db." Type="Variable" Display="advanced" Required="true" Mask="false">torqvoice</Config>
+  <Config Name="Database Name" Target="POSTGRES_DB" Default="torqvoice" Mode="" Description="Must match Database Name in torqvoice-db." Type="Variable" Display="advanced" Required="true" Mask="false">torqvoice</Config>
+  <Config Name="Integrations Encryption Key" Target="INTEGRATIONS_ENCRYPTION_KEY" Default="" Mode="" Description="Optional. Encrypts saved third-party tokens (openssl rand -hex 32). Empty = derived from Auth Secret, with a warning in the log." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Log Level" Target="LOG_LEVEL" Default="info|warn|error|debug" Mode="" Description="How much the container writes to its log." Type="Variable" Display="advanced" Required="false" Mask="false">info</Config>
+  <Config Name="Trust Cloudflare IP Header" Target="TRUST_CF_CONNECTING_IP" Default="false|true" Mode="" Description="true ONLY when every request comes through Cloudflare (for example a Cloudflare Tunnel) and the app cannot be reached directly; then it is required, or users get rate-limited together. Otherwise leave false." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Backup Max Data File (MiB)" Target="BACKUP_MAX_DATA_FILE_MB" Default="128" Mode="" Description="Largest backup data file a restore loads into memory. Raise only if the server has the memory for it." Type="Variable" Display="advanced" Required="false" Mask="false">128</Config>
+  <Config Name="Timezone" Target="TZ" Default="America/New_York" Mode="" Description="Timezone, for example America/New_York or Europe/Berlin." Type="Variable" Display="advanced" Required="false" Mask="false">America/New_York</Config>
+</Container>

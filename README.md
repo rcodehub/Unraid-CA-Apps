@@ -22,6 +22,10 @@ the template (build number, recent changes) attaches the finished file to each r
 `"asset": "unraid-template.xml"` (the attached file's name); it is then used instead of the
 repository's copy. `<Date>`, `<TemplateURL>` and `<Icon>` are always set here.
 
+**Committed directly (third-party apps):** templates for apps that aren't mine, using the
+upstream image unchanged, are edited by hand in `templates/` and aren't in `apps.json`:
+`immich-folderautoalbums`, and `torqvoice` with its database `torqvoice-db`.
+
 **Pushed (older apps):** some apps still push their template here from their own workflow with
 a `CA_REPO_TOKEN` secret. They can move to `apps.json` once their releases carry the finished
 template.

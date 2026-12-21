@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>torqvoice-db</Name>
+  <Repository>postgres:16-alpine</Repository>
+  <Registry>https://hub.docker.com/_/postgres</Registry>
+  <Network>torqvoice-net</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Torqvoice/torqvoice/issues</Support>
+  <Project>https://github.com/Torqvoice/torqvoice</Project>
+  <ReadMe>https://torqvoice.com/docs/installation</ReadMe>
+  <Overview>The PostgreSQL 16 database for Torqvoice (install the Torqvoice template after this one). The container must be named torqvoice-db, because Torqvoice finds the database by that name. Both containers run on their own Docker network, torqvoice-net, so the database is never published on your LAN. BEFORE INSTALLING: open the Unraid terminal and run: docker network create torqvoice-net . Then, under Settings, Docker (Advanced View), set "Preserve user defined networks" to Yes (Docker must be stopped to change it), otherwise Unraid removes the network the next time Docker restarts. Database Password: use letters and digits only (for example the output of: openssl rand -hex 24) and enter the same value in the Torqvoice template. Postgres keeps the password it was created with, so choose it before the first start. This is the official postgres image; this template is not made by the Torqvoice developers.</Overview>
+  <Category>Tools:Utilities</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/torqvoice-db.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/torqvoice-db.png</Icon>
+  <ExtraParams>--health-cmd="pg_isready -U torqvoice" --health-interval=10s --health-timeout=5s --health-retries=5</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Date>2026-12-21</Date>
+  <Changes>
+### 2026-12-21
+- First release: PostgreSQL 16 for Torqvoice on the torqvoice-net network, with a health check.
+</Changes>
+  <Requires>The Docker network torqvoice-net (create it once with: docker network create torqvoice-net) and "Preserve user defined networks" set to Yes under Settings, Docker.</Requires>
+  <Config Name="Database Storage" Target="/var/lib/postgresql/data" Default="/mnt/user/appdata/torqvoice/postgres" Mode="rw" Description="Where the database files are kept. Keep this on the cache pool or an SSD." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/torqvoice/postgres</Config>
+  <Config Name="Database Password" Target="POSTGRES_PASSWORD" Default="" Mode="" Description="Letters and digits only (openssl rand -hex 24). Enter the same value as Database Password in the Torqvoice template. Set it before the first start." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Database User" Target="POSTGRES_USER" Default="torqvoice" Mode="" Description="Leave as torqvoice unless you also change it in the Torqvoice template." Type="Variable" Display="advanced" Required="true" Mask="false">torqvoice</Config>
+  <Config Name="Database Name" Target="POSTGRES_DB" Default="torqvoice" Mode="" Description="Leave as torqvoice unless you also change it in the Torqvoice template." Type="Variable" Display="advanced" Required="true" Mask="false">torqvoice</Config>
+  <Config Name="Timezone" Target="TZ" Default="America/New_York" Mode="" Description="Timezone, for example America/New_York or Europe/Berlin." Type="Variable" Display="advanced" Required="false" Mask="false">America/New_York</Config>
+</Container>
