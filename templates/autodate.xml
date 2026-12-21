@@ -20,7 +20,7 @@
   <PostArgs/>
   <CPUset/>
   <Changes>
-Build 9, published 2026-12-21.
+Build 10, published 2026-12-21.
 
 ### 2026-12-21
 - Security: the image is now built on Python 3.15 (was 3.12) with the latest Debian security updates and the newest Flask/Waitress (and the unused `unzip` tool is no longer installed). pip is removed from the finished image (nothing installs packages at runtime), which clears the pip vulnerabilities that scanners reported.
