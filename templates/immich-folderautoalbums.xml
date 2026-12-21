@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Immich-FolderAutoAlbums</Name>
+  <Repository>salvoxia/immich-folder-album-creator:latest</Repository>
+  <Registry>https://hub.docker.com/r/salvoxia/immich-folder-album-creator</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Salvoxia/immich-folder-album-creator/issues</Support>
+  <Project>https://github.com/Salvoxia/immich-folder-album-creator</Project>
+  <Overview>Same project and image as the existing Immich-AutoAlbums template (Salvoxia/immich-folder-album-creator), but updated to expose all of the Docker environment variables as settings, with examples and dropdowns. Creates Immich albums automatically from the folder structure of your external libraries. It talks to the Immich API only, so it needs no access to your photo files. IMPORTANT: Root Path must be the path as Immich sees it inside its own container (open a photo in Immich, open the info panel and read the file path), NOT the path on the Unraid host. Leave Cron Expression empty to run once and exit; set it to run on a schedule. The current image requires Immich server v3.0.0 or newer; for older Immich servers use an older image version (releases up to v0.25.3 support Immich v1.106.1 through v2.7.x). The container runs as UID 1000 and GID 1000 by default.</Overview>
+  <Category>Tools: Backup:</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/immich-folderautoalbums.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/rcodehub/Unraid-CA-Apps/main/templates/immich-folderautoalbums.png</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Date>2026-12-21</Date>
+  <Requires>A running Immich server (v3.0.0 or newer for the latest image) with an external library, and an Immich API key.</Requires>
+
+  <!-- Connection -->
+  <Config Name="Immich API URL" Target="API_URL" Default="" Mode="" Description="Root URL of the Immich API, always ending in /api/. Examples: http://192.168.1.10:2283/api/ or https://immich.mydomain.com/api/. Required." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="API Key" Target="API_KEY" Default="" Mode="" Description="Immich API key (create one in Immich under Account Settings, API Keys). Several keys can be given separated by colons. Takes precedence over API Key File(s), which is the more secure method. Required unless API Key File(s) is used. Note: Log Level DEBUG prints this key in clear text." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Root Path(s)" Target="ROOT_PATH" Default="" Mode="" Description="Path of your external library AS SEEN INSIDE IMMICH, not the Unraid host path. Example: if Immich shows /usr/src/app/external/Photos/2023/Trip/img.jpg, use /usr/src/app/external/Photos/ . Several libraries can be separated by commas, for example /mnt/photos/,/mnt/family/ . Required." Type="Variable" Display="always" Required="true" Mask="false"/>
+
+  <!-- Scheduling / run behavior -->
+  <Config Name="Cron Expression" Target="CRON_EXPRESSION" Default="0 3 * * *" Mode="" Description="Crontab schedule (minute hour day month weekday). Examples: '0 * * * *' = every hour | '0 */6 * * *' = every 6 hours | '*/30 * * * *' = every 30 minutes | '0 3 * * *' = daily at 03:00 | '0 3 * * 0' = Sundays at 03:00 | '0 0 1 * *' = 1st of each month. Leave EMPTY to run once and exit. Scheduled runs are unattended automatically. Uses the Timezone setting below." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Timezone" Target="TZ" Default="" Mode="" Description="Timezone used by the cron schedule, for example America/New_York or Europe/Berlin. If empty, the schedule runs in UTC." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Run Immediately" Target="RUN_IMMEDIATELY" Default="false|true" Mode="" Description="With a cron expression set: true = also run once right away at container start, then follow the schedule. Handy to test your settings." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+  <Config Name="Unattended" Target="UNATTENDED" Default="1|0" Mode="" Description="1 = real run, albums are created without a confirmation prompt. 0 = dry run, albums are only identified and listed, nothing is created. Cron runs set this to 1 on their own, so this mainly matters for one-off runs. Tip: use 0 together with Log Level INFO to preview what would be created." Type="Variable" Display="always" Required="false" Mask="false">1</Config>
+  <Config Name="Mode" Target="MODE" Default="CREATE|CLEANUP|DELETE_ALL" Mode="" Description="CREATE = create albums from folders (normal use). CLEANUP = rebuild the album names, then delete the matching albums. DELETE_ALL = delete ALL albums. CLEANUP and DELETE_ALL only delete when Delete Confirm is true; otherwise they are dry runs." Type="Variable" Display="always" Required="false" Mask="false">CREATE</Config>
+  <Config Name="Delete Confirm" Target="DELETE_CONFIRM" Default="false|true" Mode="" Description="Must be true for CLEANUP or DELETE_ALL to actually delete albums. No effect in CREATE mode. Leave false unless you are sure." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Sync Mode" Target="SYNC_MODE" Default="0|1|2" Mode="" Description="0 = do nothing extra. 1 = delete empty albums. 2 = delete offline assets first, then empty albums. Use 1 or 2 if you move or delete folders and want the matching albums removed." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+  <Config Name="Log Level" Target="LOG_LEVEL" Default="INFO|DEBUG|WARNING|ERROR|CRITICAL" Mode="" Description="Use DEBUG when troubleshooting why no albums are found (it shows how paths are matched). WARNING: DEBUG writes your API key to the log in clear text, so do not share DEBUG logs." Type="Variable" Display="always" Required="false" Mask="false">INFO</Config>
+
+  <!-- Album naming -->
+  <Config Name="Album Levels" Target="ALBUM_LEVELS" Default="1" Mode="" Description="How many folder levels form the album name, counted below Root Path. Cannot be 0. Example tree: 2020/02 Feb/Vacation, Birthdays/John, Skiing 2023. 1 = '2020', 'Birthdays', 'Skiing 2023'. 2 = '2020 02 Feb', 'Birthdays John', 'Skiing 2023'. 3 with separator ' - ' = '2020 - 02 Feb - Vacation'. -1 = only the last folder: 'Vacation', 'John'. A range such as 2,3 uses only levels 2 to 3. Folders with fewer levels than requested are not turned into albums." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Album Separator" Target="ALBUM_SEPARATOR" Default=" " Mode="" Description="String placed between folder names when Album Levels is greater than 1. Examples: ' - ' gives 'Birthdays - John', '/' gives 'Birthdays/John' (shown as nested folders in some Immich views). Default is a single space. Only used when Album Levels is 2 or more." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Album Name Regex 1" Target="ALBUM_NAME_POST_REGEX1" Default="" Mode="" Description="Optional clean-up of album names. Value is a pattern in single quotes, optionally followed by a space and a replacement in single quotes; with no replacement the match is removed. Examples: '_' ' ' (underscores become spaces) | '^\d+ ' (removes leading numbers, so '02 Feb' becomes 'Feb') | '[\d]+_|\d+\s\w{3}'. Add ALBUM_NAME_POST_REGEX2 to 10 as extra variables; they run in ascending order." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- Asset selection -->
+  <Config Name="Ignore" Target="IGNORE" Default="" Mode="" Description="Paths to skip, as colon-separated text or glob patterns matched below Root Path. Plain text matches anywhere in the path ('Vacation' skips every path containing it). Globs: * = within one folder, ? = one character, ** = any depth. Examples: Vacation | Birthdays/** | Vacation:Birthdays/**:@eaDir (the last skips Synology thumbnail folders)." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Ignore Regex 1" Target="IGNORE_REGEX1" Default="" Mode="" Description="Optional regex; paths below Root Path that match are skipped. Example: .*/(Thumbs|@eaDir)/.* | Add IGNORE_REGEX2 to 50 as extra variables if needed." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Path Filter" Target="PATH_FILTER" Default="" Mode="" Description="Only paths matching these are included (colon-separated text or glob patterns below Root Path). Examples: Birthdays/** | 202?/** (only the 2020s) | **/Vacation/* | 2023/**:2024/** (two folders)." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Path Filter Regex 1" Target="PATH_FILTER_REGEX1" Default="" Mode="" Description="Optional regex; only paths below Root Path that match are included. Example: 2020/2020-0[1-3]/.* (January to March 2020). Add PATH_FILTER_REGEX2 to 50 as extra variables if needed." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Find Assets In Albums" Target="FIND_ASSETS_IN_ALBUMS" Default="false|true" Mode="" Description="true = also process assets that already belong to an album (for example to put photos in both a manual album and a folder album)." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Find Archived Assets" Target="FIND_ARCHIVED_ASSETS" Default="false|true" Mode="" Description="true = also include archived assets. Combine with Visibility 'timeline' to move archived assets back to the timeline." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+
+  <!-- Album properties and sharing -->
+  <Config Name="Share With" Target="SHARE_WITH" Default="" Mode="" Description="Share every created album with these Immich users (names or emails separated by colons). Examples: Anna:Bob = both as viewers | Anna=editor:bob@example.com = Anna edits, Bob uses the default role. Names with spaces are fine." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Share Role" Target="SHARE_ROLE" Default="viewer|editor" Mode="" Description="Default role for users in Share With that have no role of their own." Type="Variable" Display="advanced" Required="false" Mask="false">viewer</Config>
+  <Config Name="Album Order" Target="ALBUM_ORDER" Default="|asc|desc" Mode="" Description="Order of photos inside created albums: asc = oldest first, desc = newest first. Empty = leave Immich's default (newest first)." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Set Album Thumbnail" Target="SET_ALBUM_THUMBNAIL" Default="|first|last|random|random-filtered|random-all" Mode="" Description="Album cover: first or last photo, random = a random photo, random-filtered = reshuffle albums not excluded by filters on each run, random-all = reshuffle every album on each run. Empty = leave Immich's default." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Visibility" Target="VISIBILITY" Default="|archive|timeline|locked" Mode="" Description="Sets the visibility of matching assets. archive = hide from timeline, timeline = show in timeline, locked = move into Immich's Locked Folder and create NO albums. Empty = leave unchanged." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Comments And Likes" Target="COMMENTS_AND_LIKES" Default="|1|0" Mode="" Description="1 = enable comments and likes on albums this script fills, 0 = disable. Empty = leave the setting alone." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Read Album Properties" Target="READ_ALBUM_PROPERTIES" Default="false|1" Mode="" Description="1 = read .albumprops files (YAML) found in folders under Root Path to customise single albums, for example a custom name, description, sharing or cover. Example file: override_name: 'Photo Book: Grandma 2019'. Deeper folders override parent folders. The container user needs read access to the library folders, so the library must also be mounted into this container at the same path Immich uses." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Update Album Props Mode" Target="UPDATE_ALBUM_PROPS_MODE" Default="0|1|2" Mode="" Description="How existing albums are treated on later runs. 0 = never change them. 1 = update properties but not sharing. 2 = update properties and sharing, and REMOVE users not listed in Share With." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+
+  <!-- API tuning -->
+  <Config Name="API Timeout" Target="API_TIMEOUT" Default="20" Mode="" Description="Seconds before an Immich API request times out. Raise it for very large libraries or a slow server." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Max Retry Count" Target="MAX_RETRY_COUNT" Default="3" Mode="" Description="How many times an API call that timed out is retried." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Insecure" Target="INSECURE" Default="false|true" Mode="" Description="true = skip SSL certificate verification, for example for an https Immich URL with a self-signed certificate." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Chunk Size" Target="CHUNK_SIZE" Default="2000" Mode="" Description="Maximum number of assets added to an album per API call." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Fetch Chunk Size" Target="FETCH_CHUNK_SIZE" Default="1000" Mode="" Description="Maximum number of assets fetched from Immich per API call." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+
+  <!-- Optional API key file -->
+  <Config Name="API Key File(s)" Target="API_KEY_FILE" Default="" Mode="" Description="Optional, recommended over API Key. Container path of a file containing the key, for example /run/secrets/immich_key (colon-separated for several keys, one key per file). Needs the folder mapping below. The container runs as UID 1000 and GID 1000, so that user must be able to read the file; on Unraid you can instead add --user 99:100 to Extra Parameters." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="API Key File Folder" Target="/run/secrets" Default="" Mode="ro" Description="Optional. Folder on the Unraid host that holds your API key file, mounted read-only. Only needed with API Key File(s). Example: /mnt/user/appdata/immich-folder-album-creator/" Type="Path" Display="advanced" Required="false" Mask="false"/>
+</Container>
