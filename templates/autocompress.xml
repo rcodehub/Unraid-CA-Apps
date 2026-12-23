@@ -20,7 +20,10 @@
   <PostArgs/>
   <CPUset/>
   <Changes>
-Build 17, published 2026-12-21.
+Build 18, published 2026-12-22.
+
+### 2026-12-22
+- Fixed: the container exited right after starting when **Use Tailscale** was turned on in Unraid. Unraid's Tailscale option re-runs the image's start command in a way that broke it; the app now starts from a small script that works with and without Tailscale.
 
 ### 2026-12-21
 - Security: the image is now built on Python 3.15 (was 3.12) with the latest Debian security updates and the newest Flask/Waitress. pip is removed from the finished image (nothing installs packages at runtime), which clears the pip vulnerabilities that scanners reported.
@@ -32,23 +35,8 @@ Build 17, published 2026-12-21.
 ### 2026-11-21
 - **Permissions:** archives and `.sfv` files now get your permissions (and owner) before they appear in the output folder, and the hidden work folder is no longer root-only. Syncthing and other apps running as 99:100 reported permission errors on them.
 - **Also set the owner** (99:100, nobody:users) is now on for new installs. Existing installs keep their setting - turn it on in Settings if other apps (e.g. Syncthing) work on the archives.
-
-### 2026-11-06
-- The folder pickers now only show the folders mapped into the container. They open on a list of those folders (without the app data folder), cannot browse anywhere else, and hide links that lead out of them. **Compress folder…** refuses a folder outside them.
-- New **Cancel** button on every folder that is being compressed. It cancels just that folder: the unfinished archive is deleted, the folder is left exactly as it was and the other folders carry on. Scheduled scans leave a cancelled folder alone until it changes; Run now tries it again. Stop still ends the whole run.
-- **Compress folder…** now scans the folder you pick: if it has sub-folders, each sub-folder is compressed into its own archive (instead of the whole folder as one archive). A folder without sub-folders is compressed as a whole.
-- A folder that fails with a RAR out-of-memory, write or disk-space error is retried once on its own after the other folders finish.
-- Cancelling a job just as it starts finishing is no longer ignored, cancel also stops the file-count check, and the Status page shows "cancelling…".
-- The `.Recycle.Bin` folder is never compressed, even if it is removed from the exclude list.
-- A dry run no longer deletes leftover work folders.
-- With the Recycle Bin action, the log shows the bin's path on the server. A delete that fails partway now says the folder was partly removed.
-- The list of failed and cancelled folders can no longer lose entries when several jobs finish at once, and it drops folders that no longer exist.
-- Settings are refused if an output or move folder is inside the app data folder, if a source is inside the output folder, or if a folder is not inside a mapped folder. Invalid saved folders are reset when the settings load; valid ones are kept, and only the invalid source folders are dropped.
-- **Compress folder…** checks the paths you type as you type, and shows a clear message when no folders are mapped.
-- The Waiting list no longer flickers, History shows cancelled counts, the "Folders deleted" statistic is now called "Originals deleted", and the Status tables scroll on narrow screens.
-- Security: HTTP basic auth now counts toward the lockout and failures are logged, malformed requests get a clear error, and parallel statistics saves can no longer corrupt the stats.
 </Changes>
-  <Date>2026-12-21</Date>
+  <Date>2026-12-22</Date>
   <DonateText/>
   <DonateLink/>
   <Requires/>

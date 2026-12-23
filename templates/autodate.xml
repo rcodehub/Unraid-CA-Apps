@@ -20,7 +20,10 @@
   <PostArgs/>
   <CPUset/>
   <Changes>
-Build 10, published 2026-12-21.
+Build 11, published 2026-12-22.
+
+### 2026-12-22
+- Fixed: the container exited right after starting when **Use Tailscale** was turned on in Unraid. Unraid's Tailscale option re-runs the image's start command in a way that broke it; the app now starts from a small script that works with and without Tailscale.
 
 ### 2026-12-21
 - Security: the image is now built on Python 3.15 (was 3.12) with the latest Debian security updates and the newest Flask/Waitress (and the unused `unzip` tool is no longer installed). pip is removed from the finished image (nothing installs packages at runtime), which clears the pip vulnerabilities that scanners reported.
@@ -31,24 +34,8 @@ Build 10, published 2026-12-21.
 
 ### 2026-11-21
 - Folders AutoDate creates in the move folder or the Recycle Bin now take the owner of the folder they are made in (on Unraid nobody:users, 99:100) instead of root, so apps running as 99:100 such as Syncthing don't report permission errors on them. Moved archives keep their own owner.
-
-### 2026-11-06
-- **Clear results…** button in Archives empties the list (click twice to confirm). No archive is changed or deleted.
-- New setting **Clear results before each scan**: every scan starts fresh and reads every archive again.
-- New AutoDate icon in Community Applications and the browser tab.
-- Opening an archive's file list no longer makes the page jump; it stays at the archive you opened.
-- First release of AutoDate.
-- Reads the original dates of the files inside zip, rar, 7z and tar archives (including multi-part sets) without extracting anything.
-- Archives tab with the archive date, oldest and newest content dates and age, with sorting, search, type and status filters, and highlighting of outdated archives (contents older than N years).
-- Click a row to see every file inside with its date. Archives with encrypted headers or damage are marked instead of hanging the scan.
-- Rename archives with the year of their contents (oldest or newest file), across all volumes of a multi-part set, after a preview.
-- Delete whole archive sets to the Recycle Bin, a move folder or permanently, after a preview.
-- Content dates are exact, including summer time (daylight saving) in the container's time zone, for zip, rar (also multi-volume sets) and 7z.
-- Confirming a rename or delete only does what the preview showed; if Settings or names changed in between, the archive is refused and you preview again.
-- An index remembers what was read, so unchanged archives are not read again.
-- Status page with live progress, per-archive Cancel, a log and a **Scan folder...** button for one-off scans. Settings, History, Stats, themes and a login page.
 </Changes>
-  <Date>2026-12-21</Date>
+  <Date>2026-12-22</Date>
   <DonateText/>
   <DonateLink/>
   <Requires/>
